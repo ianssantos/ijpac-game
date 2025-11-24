@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Come-Come Personalizado</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: white;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+            color: #ffcc00;
+        }
+
+        .player-selection {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 30px 0;
+        }
+
+        .player-option {
+            cursor: pointer;
+            transition: transform 0.3s;
+            text-align: center;
+        }
+
+        .player-option:hover {
+            transform: scale(1.05);
+        }
+
+        .player-option.selected {
+            transform: scale(1.1);
+            border: 3px solid #ffcc00;
+            border-radius: 15px;
+            padding: 10px;
+        }
+
+        .player-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background-color: #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            overflow: hidden;
+            border: 3px solid #555;
+        }
+
+        .player-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .player-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #ffcc00;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+            font-size: 1.2rem;
+        }
+
+        .game-container {
+            position: relative;
+            margin: 20px auto;
+            width: 100%;
+            max-width: 500px;
+            aspect-ratio: 1;
+            background-color: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 3px solid #555;
+        }
+
+        #gameCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            background: linear-gradient(to bottom, #ffcc00, #ff9900);
+            border: none;
+            border-radius: 50px;
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 0 #cc7a00;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 0 #cc7a00;
+        }
+
+        button:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 0 #cc7a00;
+        }
+
+        button:disabled {
+            background: #666;
+            box-shadow: 0 4px 0 #444;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .instructions {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        .instructions h3 {
+            color: #ffcc00;
+            margin-bottom: 10px;
+        }
+
+        .instructions ul {
+            padding-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+        }
+
+        .level-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .level-dot {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background-color: #555;
+        }
+
+        .level-dot.active {
+            background-color: #ffcc00;
+        }
+
+        .current-player {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 15px 0;
+            font-size: 1.2rem;
+        }
+
+        .current-player-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 2px solid #ffcc00;
+        }
+
+        .current-player-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .game-message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            padding: 30px;
+            border-radius: 15px;
+            border: 3px solid #ffcc00;
+            text-align: center;
+            z-index: 10;
+            display: none;
+        }
+
+        .game-message h2 {
+            color: #ffcc00;
+            margin-bottom: 15px;
+            font-size: 2rem;
+        }
+
+        .game-message p {
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+        }
+
+        .game-message button {
+            margin: 5px;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .player-avatar {
+                width: 100px;
+                height: 100px;
+            }
+            
+            .player-name {
+                font-size: 1rem;
+            }
+            
+            button {
+                padding: 10px 20px;
+                font-size: 1rem;
+            }
+            
+            .game-info {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .game-message {
+                padding: 20px;
+                width: 90%;
+            }
+            
+            .game-message h2 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>COME-COME PERSONALIZADO</h1>
+        
+        <div class="current-player">
+            <div>Jogando como:</div>
+            <div class="current-player-avatar">
+                <img id="current-player-img" src="imagens/Ian-PacMan.png" alt="Ian">
+            </div>
+            <span id="current-player-name">IAN</span>
+        </div>
+        
+        <div class="player-selection">
+            <div class="player-option selected" id="player-ian">
+                <div class="player-avatar">
+                    <img src="imagens/Ian-PacMan.png" alt="Ian">
+                </div>
+                <div class="player-name">IAN</div>
+            </div>
+            
+            <div class="player-option" id="player-jerusa">
+                <div class="player-avatar">
+                    <img src="imagens/Jerusa-PacMan.png" alt="Jerusa">
+                </div>
+                <div class="player-name">JERUSA</div>
+            </div>
+        </div>
+        
+        <div class="game-info">
+            <div>Pontuação: <span id="score">0</span></div>
+            <div>Fase: <span id="level">1</span>/3</div>
+            <div>Vidas: <span id="lives">3</span></div>
+        </div>
+        
+        <div class="level-indicator">
+            <div class="level-dot active" data-level="1"></div>
+            <div class="level-dot" data-level="2"></div>
+            <div class="level-dot" data-level="3"></div>
+        </div>
+        
+        <div class="game-container">
+            <canvas id="gameCanvas"></canvas>
+            <div id="gameMessage" class="game-message">
+                <h2 id="messageTitle"></h2>
+                <p id="messageText"></p>
+                <button id="messageButton">Continuar</button>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button id="startBtn">Iniciar Jogo</button>
+            <button id="changePlayerBtn">Trocar Personagem</button>
+            <button id="nextLevelBtn" disabled>Próxima Fase</button>
+            <button id="resetBtn">Reiniciar</button>
+        </div>
+        
+        <div class="instructions">
+            <h3>Como Jogar:</h3>
+            <ul>
+                <li>Use as teclas de seta (← ↑ → ↓) para mover o personagem</li>
+                <li>Colete todos os pontos para avançar para a próxima fase</li>
+                <li>Evite os fantasmas vermelhos</li>
+                <li>Quando comer uma bolinha de poder, você pode comer os fantasmas por alguns segundos</li>
+                <li>Cada fase tem mais fantasmas e são mais rápidos</li>
+                <li>As setas direita e esquerda mudam a direção do rosto do personagem no jogo</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Elementos do DOM
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreDisplay = document.getElementById('score');
+        const levelDisplay = document.getElementById('level');
+        const livesDisplay = document.getElementById('lives');
+        const startBtn = document.getElementById('startBtn');
+        const changePlayerBtn = document.getElementById('changePlayerBtn');
+        const nextLevelBtn = document.getElementById('nextLevelBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const playerIan = document.getElementById('player-ian');
+        const playerJerusa = document.getElementById('player-jerusa');
+        const levelDots = document.querySelectorAll('.level-dot');
+        const currentPlayerImg = document.getElementById('current-player-img');
+        const currentPlayerName = document.getElementById('current-player-name');
+        const gameMessage = document.getElementById('gameMessage');
+        const messageTitle = document.getElementById('messageTitle');
+        const messageText = document.getElementById('messageText');
+        const messageButton = document.getElementById('messageButton');
+        
+        // Configurações do jogo
+        let score = 0;
+        let level = 1;
+        let lives = 3;
+        let gameRunning = false;
+        let selectedPlayer = 'ian';
+        let cellSize = 20;
+        let playerX, playerY;
+        let playerDirection = 'right';
+        let dots = [];
+        let powerPellets = [];
+        let ghosts = [];
+        let scaredTimer = 0;
+        let mouthOpen = true;
+        let mouthAnimation = 0;
+        
+        // Imagens dos jogadores - APENAS para o jogo
+        const playerGameImages = {
+            ian: {
+                right: 'imagens/IanRightPacMan.png',
+                left: 'imagens/IanLeft-PacMan.png',
+                up: 'imagens/Ian-PacMan.png',
+                down: 'imagens/Ian-PacMan.png'
+            },
+            jerusa: {
+                right: 'imagens/JerusaRight-PacMan.png',
+                left: 'imagens/JerusaLeft-PacMan.png',
+                up: 'imagens/Jerusa-PacMan.png',
+                down: 'imagens/Jerusa-PacMan.png'
+            }
+        };
+
+        // Imagens padrão para avatares (sempre as mesmas)
+        const playerAvatarImages = {
+            ian: 'imagens/Ian-PacMan.png',
+            jerusa: 'imagens/Jerusa-PacMan.png'
+        };
+
+        // Mostrar mensagem no jogo
+        function showGameMessage(title, text, showNextLevel = false) {
+            messageTitle.textContent = title;
+            messageText.textContent = text;
+            gameMessage.style.display = 'block';
+            
+            if (showNextLevel) {
+                messageButton.textContent = 'Próxima Fase';
+            } else {
+                messageButton.textContent = 'Continuar';
+            }
+        }
+
+        // Esconder mensagem
+        function hideGameMessage() {
+            gameMessage.style.display = 'none';
+        }
+
+        // Atualizar avatar do jogador atual (sempre usa imagem padrão)
+        function updateCurrentPlayerAvatar() {
+            currentPlayerImg.src = playerAvatarImages[selectedPlayer];
+        }
+        
+        // Configurar o canvas
+        function setupCanvas() {
+            const container = canvas.parentElement;
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+            
+            cellSize = Math.min(canvas.width, canvas.height) / 25;
+            
+            playerX = Math.floor(canvas.width / (2 * cellSize)) * cellSize;
+            playerY = Math.floor(canvas.height / (2 * cellSize)) * cellSize;
+            
+            createDots();
+            createGhosts();
+        }
+        
+        // Criar pontos no labirinto
+        function createDots() {
+            dots = [];
+            const rows = Math.floor(canvas.height / cellSize);
+            const cols = Math.floor(canvas.width / cellSize);
+            
+            for (let y = 1; y < rows - 1; y++) {
+                for (let x = 1; x < cols - 1; x++) {
+                    if (x % 2 === 0 && y % 2 === 0) {
+                        dots.push({
+                            x: x * cellSize,
+                            y: y * cellSize,
+                            collected: false
+                        });
+                    }
+                }
+            }
+            
+            powerPellets = [
+                { x: cellSize, y: cellSize, collected: false },
+                { x: (cols - 2) * cellSize, y: cellSize, collected: false },
+                { x: cellSize, y: (rows - 2) * cellSize, collected: false },
+                { x: (cols - 2) * cellSize, y: (rows - 2) * cellSize, collected: false }
+            ];
+        }
+        
+        // Criar fantasmas
+        function createGhosts() {
+            ghosts = [];
+            const ghostCount = 2 + level;
+            const ghostColors = ['#ff0000', '#ff00ff', '#00ffff', '#ffff00'];
+            
+            for (let i = 0; i < ghostCount; i++) {
+                ghosts.push({
+                    x: (5 + i * 5) * cellSize,
+                    y: 5 * cellSize,
+                    speed: 0.5 + (level * 0.2),
+                    direction: 'right',
+                    color: ghostColors[i % ghostColors.length],
+                    scared: false
+                });
+            }
+        }
+        
+        // Desenhar o labirinto
+        function drawMaze() {
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.fillStyle = '#1a237e';
+            const rows = Math.floor(canvas.height / cellSize);
+            const cols = Math.floor(canvas.width / cellSize);
+            
+            ctx.fillRect(0, 0, canvas.width, cellSize);
+            ctx.fillRect(0, canvas.height - cellSize, canvas.width, cellSize);
+            ctx.fillRect(0, 0, cellSize, canvas.height);
+            ctx.fillRect(canvas.width - cellSize, 0, cellSize, canvas.height);
+            
+            drawWallsForLevel();
+        }
+        
+        // Desenhar paredes específicas para cada nível
+        function drawWallsForLevel() {
+            ctx.fillStyle = '#1a237e';
+            
+            if (level === 1) {
+                for (let i = 0; i < 5; i++) {
+                    const wallX = (5 + i * 3) * cellSize;
+                    const wallY = (5 + i * 2) * cellSize;
+                    ctx.fillRect(wallX, wallY, 3 * cellSize, cellSize);
+                }
+            } else if (level === 2) {
+                for (let i = 0; i < 7; i++) {
+                    const wallX = (3 + i * 2) * cellSize;
+                    const wallY = (3 + i * 2) * cellSize;
+                    ctx.fillRect(wallX, wallY, 2 * cellSize, cellSize);
+                    ctx.fillRect(wallX, canvas.height - wallY - cellSize, 2 * cellSize, cellSize);
+                }
+            } else if (level === 3) {
+                for (let i = 0; i < 8; i++) {
+                    const wallX = (2 + i * 3) * cellSize;
+                    const wallY = (2 + i * 2) * cellSize;
+                    ctx.fillRect(wallX, wallY, cellSize, 3 * cellSize);
+                    ctx.fillRect(canvas.width - wallX - cellSize, wallY, cellSize, 3 * cellSize);
+                }
+            }
+        }
+        
+        // Desenhar o jogador (APENAS no jogo as imagens mudam com as setas)
+        function drawPlayer() {
+            mouthAnimation++;
+            if (mouthAnimation >= 10) {
+                mouthOpen = !mouthOpen;
+                mouthAnimation = 0;
+            }
+            
+            const centerX = playerX + cellSize/2;
+            const centerY = playerY + cellSize/2;
+            const radius = cellSize/2 - 2;
+            
+            // Carregar imagem do jogador baseada na direção atual
+            const playerImg = new Image();
+            playerImg.src = playerGameImages[selectedPlayer][playerDirection];
+            
+            // Desenhar a imagem do jogador
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+            ctx.clip();
+            
+            // Tentar desenhar a imagem
+            try {
+                ctx.drawImage(playerImg, playerX, playerY, cellSize, cellSize);
+            } catch (e) {
+                // Fallback caso a imagem não carregue
+                ctx.fillStyle = selectedPlayer === 'ian' ? '#2196F3' : '#E91E63';
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            ctx.restore();
+            
+            // Desenhar a boca
+            if (mouthOpen) {
+                ctx.fillStyle = '#000';
+                
+                let startAngle, endAngle;
+                
+                if (playerDirection === 'right') {
+                    startAngle = 0.25 * Math.PI;
+                    endAngle = 1.75 * Math.PI;
+                } else if (playerDirection === 'left') {
+                    startAngle = 0.75 * Math.PI;
+                    endAngle = 2.25 * Math.PI;
+                } else if (playerDirection === 'up') {
+                    startAngle = 1.25 * Math.PI;
+                    endAngle = 2.75 * Math.PI;
+                } else if (playerDirection === 'down') {
+                    startAngle = 1.75 * Math.PI;
+                    endAngle = 3.25 * Math.PI;
+                }
+                
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius * 0.7, startAngle, endAngle);
+                ctx.closePath();
+                ctx.fill();
+            }
+        }
+        
+        // Desenhar pontos
+        function drawDots() {
+            ctx.fillStyle = '#FFF';
+            
+            dots.forEach(dot => {
+                if (!dot.collected) {
+                    ctx.beginPath();
+                    ctx.arc(dot.x + cellSize/2, dot.y + cellSize/2, cellSize/6, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+            
+            ctx.fillStyle = '#FFEB3B';
+            powerPellets.forEach(pellet => {
+                if (!pellet.collected) {
+                    ctx.beginPath();
+                    ctx.arc(pellet.x + cellSize/2, pellet.y + cellSize/2, cellSize/3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+        }
+        
+        // Desenhar fantasmas
+        function drawGhosts() {
+            ghosts.forEach(ghost => {
+                ctx.fillStyle = ghost.scared ? '#00B0FF' : ghost.color;
+                
+                ctx.beginPath();
+                ctx.arc(ghost.x + cellSize/2, ghost.y + cellSize/2, cellSize/2 - 2, Math.PI, 0, false);
+                ctx.lineTo(ghost.x + cellSize, ghost.y + cellSize);
+                ctx.lineTo(ghost.x, ghost.y + cellSize);
+                ctx.closePath();
+                ctx.fill();
+                
+                ctx.fillStyle = '#FFF';
+                ctx.beginPath();
+                ctx.arc(ghost.x + cellSize/3, ghost.y + cellSize/2, cellSize/5, 0, Math.PI * 2);
+                ctx.arc(ghost.x + 2*cellSize/3, ghost.y + cellSize/2, cellSize/5, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = '#000';
+                let pupilOffsetX = 0;
+                let pupilOffsetY = 0;
+                
+                if (ghost.direction === 'right') pupilOffsetX = cellSize/8;
+                else if (ghost.direction === 'left') pupilOffsetX = -cellSize/8;
+                else if (ghost.direction === 'up') pupilOffsetY = -cellSize/8;
+                else if (ghost.direction === 'down') pupilOffsetY = cellSize/8;
+                
+                ctx.beginPath();
+                ctx.arc(ghost.x + cellSize/3 + pupilOffsetX, ghost.y + cellSize/2 + pupilOffsetY, cellSize/10, 0, Math.PI * 2);
+                ctx.arc(ghost.x + 2*cellSize/3 + pupilOffsetX, ghost.y + cellSize/2 + pupilOffsetY, cellSize/10, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+        
+        // Mover o jogador
+        function movePlayer() {
+            const speed = 2;
+            
+            if (playerDirection === 'right') {
+                playerX += speed;
+                if (playerX > canvas.width - cellSize) playerX = 0;
+            } else if (playerDirection === 'left') {
+                playerX -= speed;
+                if (playerX < 0) playerX = canvas.width - cellSize;
+            } else if (playerDirection === 'up') {
+                playerY -= speed;
+                if (playerY < 0) playerY = canvas.height - cellSize;
+            } else if (playerDirection === 'down') {
+                playerY += speed;
+                if (playerY > canvas.height - cellSize) playerY = 0;
+            }
+            
+            checkDotCollision();
+            checkGhostCollision();
+        }
+        
+        // Verificar colisão com pontos
+        function checkDotCollision() {
+            dots.forEach(dot => {
+                if (!dot.collected && 
+                    Math.abs(playerX + cellSize/2 - (dot.x + cellSize/2)) < cellSize/2 &&
+                    Math.abs(playerY + cellSize/2 - (dot.y + cellSize/2)) < cellSize/2) {
+                    dot.collected = true;
+                    score += 10;
+                    scoreDisplay.textContent = score;
+                }
+            });
+            
+            powerPellets.forEach(pellet => {
+                if (!pellet.collected && 
+                    Math.abs(playerX + cellSize/2 - (pellet.x + cellSize/2)) < cellSize/2 &&
+                    Math.abs(playerY + cellSize/2 - (pellet.y + cellSize/2)) < cellSize/2) {
+                    pellet.collected = true;
+                    score += 50;
+                    scoreDisplay.textContent = score;
+                    
+                    ghosts.forEach(ghost => {
+                        ghost.scared = true;
+                    });
+                    scaredTimer = 300;
+                }
+            });
+        }
+        
+        // Verificar colisão com fantasmas
+        function checkGhostCollision() {
+            ghosts.forEach(ghost => {
+                if (Math.abs(playerX + cellSize/2 - (ghost.x + cellSize/2)) < cellSize/2 &&
+                    Math.abs(playerY + cellSize/2 - (ghost.y + cellSize/2)) < cellSize/2) {
+                    
+                    if (ghost.scared) {
+                        ghost.x = 5 * cellSize;
+                        ghost.y = 5 * cellSize;
+                        score += 200;
+                        scoreDisplay.textContent = score;
+                    } else {
+                        loseLife();
+                    }
+                }
+            });
+        }
+        
+        // Perder uma vida
+        function loseLife() {
+            lives--;
+            livesDisplay.textContent = lives;
+            
+            if (lives <= 0) {
+                gameOver();
+            } else {
+                playerX = Math.floor(canvas.width / (2 * cellSize)) * cellSize;
+                playerY = Math.floor(canvas.height / (2 * cellSize)) * cellSize;
+                playerDirection = 'right';
+                
+                ghosts.forEach((ghost, i) => {
+                    ghost.x = (5 + i * 5) * cellSize;
+                    ghost.y = 5 * cellSize;
+                });
+            }
+        }
+        
+        // Mover fantasmas
+        function moveGhosts() {
+            ghosts.forEach(ghost => {
+                if (Math.random() < 0.02) {
+                    const directions = ['up', 'down', 'left', 'right'];
+                    ghost.direction = directions[Math.floor(Math.random() * directions.length)];
+                }
+                
+                if (ghost.direction === 'right') {
+                    ghost.x += ghost.speed;
+                    if (ghost.x > canvas.width - cellSize) ghost.direction = 'left';
+                } else if (ghost.direction === 'left') {
+                    ghost.x -= ghost.speed;
+                    if (ghost.x < 0) ghost.direction = 'right';
+                } else if (ghost.direction === 'up') {
+                    ghost.y -= ghost.speed;
+                    if (ghost.y < 0) ghost.direction = 'down';
+                } else if (ghost.direction === 'down') {
+                    ghost.y += ghost.speed;
+                    if (ghost.y > canvas.height - cellSize) ghost.direction = 'up';
+                }
+            });
+            
+            if (scaredTimer > 0) {
+                scaredTimer--;
+                if (scaredTimer === 0) {
+                    ghosts.forEach(ghost => {
+                        ghost.scared = false;
+                    });
+                }
+            }
+        }
+        
+        // Verificar se o jogo acabou
+        function checkGameEnd() {
+            const allDotsCollected = dots.every(dot => dot.collected) && 
+                                    powerPellets.every(pellet => pellet.collected);
+            
+            if (allDotsCollected) {
+                if (level < 3) {
+                    nextLevel();
+                } else {
+                    gameWin();
+                }
+            }
+        }
+        
+        // Avançar para próxima fase
+        function nextLevel() {
+            gameRunning = false;
+            level++;
+            levelDisplay.textContent = level;
+            
+            levelDots.forEach(dot => {
+                dot.classList.toggle('active', parseInt(dot.dataset.level) === level);
+            });
+            
+            nextLevelBtn.disabled = false;
+            
+            playerX = Math.floor(canvas.width / (2 * cellSize)) * cellSize;
+            playerY = Math.floor(canvas.height / (2 * cellSize)) * cellSize;
+            playerDirection = 'right';
+            
+            showGameMessage(
+                'Parabéns!', 
+                `Fase ${level-1} completa! Pontuação: ${score}\nPrepare-se para a fase ${level}!`,
+                true
+            );
+        }
+        
+        // Iniciar próxima fase
+        function startNextLevel() {
+            hideGameMessage();
+            nextLevelBtn.disabled = true;
+            setupCanvas();
+            gameRunning = true;
+            gameLoop();
+        }
+        
+        // Game Over
+        function gameOver() {
+            gameRunning = false;
+            changePlayerBtn.disabled = false;
+            showGameMessage(
+                'Game Over!', 
+                `Suas vidas acabaram!\nPontuação final: ${score}`,
+                false
+            );
+        }
+        
+        // Vitória
+        function gameWin() {
+            gameRunning = false;
+            changePlayerBtn.disabled = false;
+            showGameMessage(
+                'Parabéns!', 
+                `Você venceu todas as fases!\nPontuação final: ${score}`,
+                false
+            );
+        }
+        
+        // Loop do jogo
+        function gameLoop() {
+            if (!gameRunning) return;
+            
+            drawMaze();
+            movePlayer();
+            moveGhosts();
+            drawDots();
+            drawGhosts();
+            drawPlayer();
+            checkGameEnd();
+            
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // Iniciar jogo
+        function startGame() {
+            if (gameRunning) return;
+            
+            score = 0;
+            scoreDisplay.textContent = score;
+            lives = 3;
+            livesDisplay.textContent = lives;
+            level = 1;
+            levelDisplay.textContent = level;
+            gameRunning = true;
+            changePlayerBtn.disabled = true;
+            hideGameMessage();
+            
+            levelDots.forEach(dot => {
+                dot.classList.toggle('active', parseInt(dot.dataset.level) === level);
+            });
+            
+            setupCanvas();
+            gameLoop();
+        }
+        
+        // Reiniciar jogo
+        function resetGame() {
+            gameRunning = false;
+            score = 0;
+            scoreDisplay.textContent = score;
+            lives = 3;
+            livesDisplay.textContent = lives;
+            level = 1;
+            levelDisplay.textContent = level;
+            nextLevelBtn.disabled = true;
+            changePlayerBtn.disabled = false;
+            playerDirection = 'right';
+            hideGameMessage();
+            
+            levelDots.forEach(dot => {
+                dot.classList.toggle('active', parseInt(dot.dataset.level) === level);
+            });
+            
+            setupCanvas();
+            drawMaze();
+            drawDots();
+            drawGhosts();
+            drawPlayer();
+        }
+        
+        // Trocar personagem
+        function changePlayer() {
+            if (gameRunning) return;
+            
+            selectedPlayer = selectedPlayer === 'ian' ? 'jerusa' : 'ian';
+            
+            playerIan.classList.toggle('selected', selectedPlayer === 'ian');
+            playerJerusa.classList.toggle('selected', selectedPlayer === 'jerusa');
+            
+            updateCurrentPlayerAvatar();
+            currentPlayerName.textContent = selectedPlayer === 'ian' ? 'IAN' : 'JERUSA';
+            
+            drawPlayer();
+        }
+        
+        // Event Listeners
+        startBtn.addEventListener('click', startGame);
+        changePlayerBtn.addEventListener('click', changePlayer);
+        nextLevelBtn.addEventListener('click', startNextLevel);
+        resetBtn.addEventListener('click', resetGame);
+        messageButton.addEventListener('click', hideGameMessage);
+        
+        playerIan.addEventListener('click', () => {
+            if (gameRunning) return;
+            selectedPlayer = 'ian';
+            playerIan.classList.add('selected');
+            playerJerusa.classList.remove('selected');
+            updateCurrentPlayerAvatar();
+            currentPlayerName.textContent = 'IAN';
+            drawPlayer();
+        });
+        
+        playerJerusa.addEventListener('click', () => {
+            if (gameRunning) return;
+            selectedPlayer = 'jerusa';
+            playerJerusa.classList.add('selected');
+            playerIan.classList.remove('selected');
+            updateCurrentPlayerAvatar();
+            currentPlayerName.textContent = 'JERUSA';
+            drawPlayer();
+        });
+        
+        // Controles do teclado - APENAS para o jogo
+        document.addEventListener('keydown', (e) => {
+            if (!gameRunning) return;
+            
+            if (e.key === 'ArrowRight') {
+                playerDirection = 'right';
+            } else if (e.key === 'ArrowLeft') {
+                playerDirection = 'left';
+            } else if (e.key === 'ArrowUp') {
+                playerDirection = 'up';
+            } else if (e.key === 'ArrowDown') {
+                playerDirection = 'down';
+            }
+        });
+        
+        // Inicialização
+        window.addEventListener('load', () => {
+            setupCanvas();
+            drawMaze();
+            drawDots();
+            drawGhosts();
+            drawPlayer();
+            
+            playerIan.classList.add('selected');
+            updateCurrentPlayerAvatar();
+            currentPlayerName.textContent = 'IAN';
+        });
+        
+        window.addEventListener('resize', () => {
+            if (!gameRunning) {
+                setupCanvas();
+                drawMaze();
+                drawDots();
+                drawGhosts();
+                drawPlayer();
+            }
+        });
+    </script>
+</body>
+</html>
